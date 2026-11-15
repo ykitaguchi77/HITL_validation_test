@@ -1,0 +1,5 @@
+test,ratio_n128_vs_manual,beta_per_doubling,sigma,power,true_diff_px,delta_px
+H1_slope,0.7,-0.051,0.35,0.8633333333333333,,
+H2_noninferiority_n128,,,1.79,0.4766666666666667,0.0,0.89
+H2_noninferiority_n128,,,1.79,0.2866666666666667,0.3,0.89
+H2_noninferiority_n128,,,1.79,0.18,0.5,0.89

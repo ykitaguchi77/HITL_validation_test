@@ -14,6 +14,9 @@ app index.csv, median 132 s, IQR 91-220 s -> log-scale residual SD ~0.5):
 
 Run:  python scripts/analysis/power_sim.py --annotators 6 --sims 300
 Writes outputs/analysis/power_sim.csv and prints a table.
+--run-annotators K simulates only the first K annotators of the A-annotator rotation
+(e.g. A=6 design run with 3 annotators, analysis_plan v2.1); use --out to keep the
+registered power_sim.csv untouched.
 """
 from __future__ import annotations
 
@@ -32,9 +35,9 @@ from study_design import design_params, slot_of, MANUAL  # noqa: E402
 warnings.filterwarnings("ignore")
 
 
-def simulate_design(p: dict, rng: np.random.Generator) -> pd.DataFrame:
+def simulate_design(p: dict, rng: np.random.Generator, run_annotators: int | None = None) -> pd.DataFrame:
     """One dataset skeleton: every (annotator, image) pair once with its slot."""
-    S, G, A = p["n_slots"], p["group_size"], p["n_annotators"]
+    S, G, A = p["n_slots"], p["group_size"], run_annotators or p["n_annotators"]
     rows = []
     for a in range(A):
         for g in range(S):
@@ -85,21 +88,25 @@ def main():
     ap.add_argument("--assd-delta", type=float, default=1.0, help="non-inferiority margin [px] (H2)")
     ap.add_argument("--assd-true-diff", type=float, nargs="+", default=[0.0, 0.3, 0.5])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--run-annotators", type=int, default=None,
+                    help="simulate only the first K annotators of the --annotators rotation")
+    ap.add_argument("--out", default=str(ROOT / "outputs" / "analysis" / "power_sim.csv"))
     args = ap.parse_args()
     p = design_params(args.annotators)
+    K = args.run_annotators or p["n_annotators"]
     rng = np.random.default_rng(args.seed)
     from scipy.stats import norm
     z = norm.ppf(0.95)
     out = []
-    print(f"design: A={p['n_annotators']} S={p['n_slots']} G={p['group_size']} "
-          f"obs={p['n_annotators'] * p['n_study_images']} (per n: {p['n_annotators'] * p['group_size']})")
+    print(f"design: A={p['n_annotators']} (run {K}) S={p['n_slots']} G={p['group_size']} "
+          f"obs={K * p['n_study_images']} (per n: {K * p['group_size']})")
     for ratio in args.ratio:
         beta = np.log(ratio) / np.log2(128)
         for sigma in args.sigma:
             hits = 0
             for _ in range(args.sims):
-                df = simulate_design(p, rng)
-                ua = rng.normal(0, args.sd_annot, p["n_annotators"])
+                df = simulate_design(p, rng, K)
+                ua = rng.normal(0, args.sd_annot, K)
                 vi = rng.normal(0, args.sd_image, p["n_study_images"])
                 base = np.log(130.0)
                 mu = base + np.where(df.n > 0, beta * np.log2(np.maximum(df.n, 1)), 0.0) + 0.1 * df.gaze
@@ -115,8 +122,8 @@ def main():
     for true_diff in args.assd_true_diff:
         hits = 0
         for _ in range(args.sims):
-            df = simulate_design(p, rng)
-            ua = rng.normal(0, 0.3, p["n_annotators"])
+            df = simulate_design(p, rng, K)
+            ua = rng.normal(0, 0.3, K)
             vi = rng.normal(0, 0.8, p["n_study_images"])
             df["y"] = 2.3 + true_diff * (df.n > 0) + ua[df.annotator] + vi[df.image] + rng.normal(0, args.assd_sd, len(df))
             try:
@@ -127,10 +134,10 @@ def main():
         out.append({"test": "H2_noninferiority_n128", "true_diff_px": true_diff, "delta_px": args.assd_delta,
                     "sigma": args.assd_sd, "power": hits / args.sims})
         print(f"H2  true diff={true_diff:.1f}px delta={args.assd_delta}px  power={hits / args.sims:.3f}", flush=True)
-    od = ROOT / "outputs" / "analysis"
-    od.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(out).to_csv(od / "power_sim.csv", index=False)
-    print(f"Wrote {od / 'power_sim.csv'}")
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(out).to_csv(out_path, index=False)
+    print(f"Wrote {out_path}")
 
 
 if __name__ == "__main__":
