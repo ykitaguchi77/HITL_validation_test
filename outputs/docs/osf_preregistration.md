@@ -300,4 +300,63 @@ Embargo: none (public immediately).
 
 ## Registration record
 - v1 (superseded): https://osf.io/d7e2g (2026-09-16 19:30 JST; associated project https://osf.io/awgqf)
-- v2: [registration URL to be entered after submission] (text finalised 2026-11-15)
+- v2: https://osf.io/2fpw5 (registered 2026-11-15 15:17 UTC = 2026-11-16 00:17 JST; public
+  immediately, no embargo; DOI 10.17605/OSF.IO/2FPW5; registered from project https://osf.io/awgqf).
+  The attached `analysis_plan_v2.1.md` has sha256
+  56458da465db986b53a027a239a999951f3d5fd37a0fa9d28b4c6d6afc873bd2 (the working-tree file of
+  commit `f36f910`; it has not been edited since, so that it stays identical to the registered file).
+
+## Entries made in the OSF form that differ from the text above
+The registered text is the one on OSF. The OSF form (template revised since v1) asked for a few
+items that the text above did not contain, and some sentences were added while filling it in
+(2026-11-15). They are listed here so that this file and the registration say the same thing.
+
+Multiple-choice items:
+- Foreknowledge of data or evidence: "Authors have observed the data, but have not performed the
+  proposed analyses." ("Existing data" and "Explanation of existing data" above were entered
+  under "Explanation of foreknowledge and managing unintended influences", followed by:
+  "Managing unintended influences: design, hypotheses, outcomes and models are those of the v2.0
+  plan committed to the public git repository (commit ce19d7a, 2026-10-11) before the first
+  study session. The only analysis decision informed by R1–R3 data is the value of the
+  non-inferiority margins (manual-vs-manual agreement between annotators); they are fixed here
+  and will not be re-estimated. A cohort sensitivity analysis (R1–R3 vs R4–R6) is pre-specified.")
+- Study type: "Randomized Experiment".
+- Intention for causal interpretation: "Direct inference on causal relationship(s)".
+- Blinding of experimental treatments: "Subjects will not be aware of the assigned treatment
+  during data collection" (only this option; analysts are not blinded).
+
+Sentences added in the form:
+- Study design: "The full analysis plan (v2.1, 2026-11-15, in Japanese) is attached to this
+  question (analysis_plan_v2.1.md) and is version-controlled in the study repository
+  https://github.com/ykitaguchi77/HITL_validation_test (outputs/docs/analysis_plan_v2.1.md,
+  commit f36f910). The English source text from which this registration was filled in is
+  outputs/docs/osf_preregistration.md in the same repository. The attached plan is the more
+  detailed document; it and this registration are meant to say the same thing."
+- Randomization: "The assignment of condition slots to (annotator, image group) follows the
+  fixed rotation slot[(g + 2a) mod 12]."
+- Data collection procedures: "Study images: 60 pre-existing, de-identified external eye
+  photographs sampled once from the study pool (seed 42), in 12 gaze-balanced groups of 5
+  (3 frontal + 2 peripheral); no patient of the study pool was used to train or evaluate the
+  assisting checkpoints. Status at registration: R1–R3 completed all sessions between 2026-10-12
+  and 2026-10-19; R4–R6 start after this registration, with the same images, assignment file,
+  application, on-screen instructions and practice sessions."
+- Starting and stopping rules: "Data collection started on 2026-10-12 (first study session of
+  the first annotator)".
+- Measured variables, covariates: "cohort (R1–R3 vs R4–R6) and the assignment-independent
+  image-difficulty index (sensitivity analyses only)".
+- Indices: "Image-difficulty index (sensitivity analyses) = mean over all n and seeds of the
+  precomputed proposals' log ASSD to the reference, z-scored per structure; it does not depend
+  on the assignment or on annotator data."
+- Transformations: "Condition is coded as a 9-level factor with manual as the reference level
+  (H2); gaze as frontal vs peripheral; seed as a 3-level factor."
+- Inference criteria: "H1 (one test, one-sided α = 0.05)".
+- Data inclusion and exclusion: "The 12 trials flagged as outliers before registration (see
+  'Explanation of foreknowledge') are kept in the main analysis."
+- Other: "the v2.1 plan attached here is in commit f36f910 (2026-11-15), together with the
+  English source text of this registration (outputs/docs/osf_preregistration.md)." and "The file
+  analysis_plan.md (v1.0) in the associated project belongs to that superseded registration and
+  does not apply to this one."
+
+Metadata: license CC0 1.0 Universal; subjects Ophthalmology, Artificial Intelligence and
+Robotics; tags annotation efficiency, automation bias, human-in-the-loop, multi-reader
+multi-case, ophthalmology, segmentation.
